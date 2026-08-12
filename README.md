@@ -1,38 +1,33 @@
-# ESP32 WiFi Extender v4
+# ESP32 WiFi Extender
 
-This project turns your ESP32 into a WiFi repeater (extender) using Network Address Translation (NAT). It connects to your existing WiFi network as a station (STA) and broadcasts a new WiFi network as an Access Point (AP), extending your WiFi coverage.
+A DIY WiFi range extender built on an ESP32. It connects to your main router as a client (STA) and broadcasts its own network (AP), forwarding internet traffic using NAT.
 
-## What's new in v4?
+```
+Main Router  <-- STA -->  ESP32  <-- AP -->  Phone / Laptop
+```
 
-Version 4 introduces several tweaks to maximize throughput and performance:
-- **Maximum CPU Speed**: Locks the ESP32 CPU frequency to 240MHz.
-- **Disabled Power Saving**: Disables WiFi power saving (`WIFI_PS_NONE`) to reduce latency.
-- **Wider Bandwidth**: Forces HT40 (40MHz bandwidth) on both the STA and AP interfaces to allow higher data rates.
-- **Max TX Power**: Sets the maximum transmission power to ~19.5dBm for better range.
+## Requirements
+- **Hardware:** ESP32-WROOM-32 DevKit (and CP210x USB driver).
+- **Software:** Arduino IDE.
+- **CRITICAL:** You must install **ESP32 board package version 2.0.14** (newer 3.x versions crash with NAT enabled).
 
-## Prerequisites
+## Installation
 
-- An ESP32 development board.
-- Arduino IDE installed.
-- **ESP32 board core version 2.0.14** installed in the Arduino IDE (required for the specific NAT implementation used).
-
-## How to use
-
-1. Open the `esp32_extender_v4.ino` file in the Arduino IDE.
-2. Update the **Configuration** section with your details:
+1. In Arduino IDE, add the ESP32 boards manager URL and install version **2.0.14**.
+2. Open `esp32_extender_v4.ino` and configure your credentials:
    ```cpp
-   // ---------- CONFIG ----------
-   const char* ROUTER_SSID     = "Your_Home_WiFi";       // Your existing WiFi name
-   const char* ROUTER_PASSWORD = "Your_Home_Password";   // Your existing WiFi password
-   
-   const char* AP_SSID     = "Extended_WiFi";            // The new WiFi name you want to broadcast
-   const char* AP_PASSWORD = "Your_New_Password";        // Password for the new WiFi (MUST be at least 8 characters)
-   // -----------------------------
-   ```
-3. Connect your ESP32 to your computer via USB.
-4. Select your ESP32 board and the correct COM port in the Arduino IDE under **Tools** > **Board** and **Tools** > **Port**.
-5. Click **Upload** to compile and flash the code to your ESP32.
-6. Once uploaded, you can open the **Serial Monitor** (set baud rate to `115200`) to see the connection status. It should connect to your router and start the Access Point.
-7. On your phone or computer, connect to the new `AP_SSID` using the `AP_PASSWORD` you configured.
+   const char* ROUTER_SSID     = "Your_Home_WiFi";
+   const char* ROUTER_PASSWORD = "Your_Home_Password";
 
-You now have extended WiFi coverage!
+   const char* AP_SSID     = "Extended_WiFi";
+   const char* AP_PASSWORD = "Your_New_Password";
+   ```
+3. Connect your board, select the COM port, and **Upload** the code.
+4. Verify the connection in the Serial Monitor (`115200` baud).
+5. Connect your devices to the new `Extended_WiFi` network. 
+   *(Note: iPhone users may need to manually set DNS to `8.8.8.8` in WiFi settings if pages won't load).*
+
+## Performance & Versions
+
+- **Current Version (v4):** Tuned for maximum throughput (~5 Mbps) by locking CPU to 240MHz, disabling power-save, forcing 40MHz channel, and maxing TX power.
+- **Limitations:** The ESP32 shares a single 2.4GHz radio for both STA and AP duties. It is great for basic browsing and messaging, but cannot replace a dedicated commercial extender for heavy tasks like HD streaming.
